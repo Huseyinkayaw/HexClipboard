@@ -359,6 +359,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         effect.layer?.borderColor = NSColor.white.withAlphaComponent(0.12).cgColor
 
         let host = NSHostingView(rootView: PanelView(model: model))
+        host.sizingOptions = []   // pencere boyutunu SwiftUI belirlemesin; kullanıcı boyutlandırır
         host.frame = effect.bounds
         host.autoresizingMask = [.width, .height]
         effect.addSubview(host)

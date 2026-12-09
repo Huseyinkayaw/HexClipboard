@@ -19,7 +19,7 @@ Prefer Terminal? Steps 3–4 can be replaced with:
 xattr -dr com.apple.quarantine /Applications/HexClipboard.app
 ```
 
-SHA-256 of the DMG: `99f4ca746146563219d11d50ffb008c328c821733758eaec07a454c74854e35e`
+SHA-256 of the DMG: `3bbad24526d89814e69bcce744671a66cdc791957ef7b02aa922b3a99fc12920`
 
 ## Features
 - History for text, links and images — copy anywhere with ⌘C and it shows up here
@@ -27,6 +27,7 @@ SHA-256 of the DMG: `99f4ca746146563219d11d50ffb008c328c821733758eaec07a454c7485
 - Paste the selected item straight into the app you're working in with `↩`; quick pick with `⌘1…9`
 - Pin items, keep pinned items when clearing, pause recording
 - Drag-and-drop shelf
+- The panel can stay open while you work (closes with Esc), can be moved and resized from its edges, and reopens where you left it (Settings → Window)
 - Ignores content copied from password managers
 - Data is stored only in `~/Documents/HexClipboard`
 
@@ -62,7 +63,7 @@ macOS menü çubuğunda çalışan, tamamen yerel bir **pano geçmişi** uygulam
 
 Terminal kullanıyorsanız 3–4. adımların yerine: `xattr -dr com.apple.quarantine /Applications/HexClipboard.app`
 
-DMG SHA-256: `99f4ca746146563219d11d50ffb008c328c821733758eaec07a454c74854e35e`
+DMG SHA-256: `3bbad24526d89814e69bcce744671a66cdc791957ef7b02aa922b3a99fc12920`
 
 **Özellikler**
 - Yazı, link ve görsel geçmişi — herhangi bir yerde ⌘C yapın, burada görünür
@@ -70,6 +71,7 @@ DMG SHA-256: `99f4ca746146563219d11d50ffb008c328c821733758eaec07a454c74854e35e`
 - `↩` ile seçilen öğeyi çalıştığınız uygulamaya doğrudan yapıştırma, `⌘1…9` ile hızlı seçim
 - Öğeleri sabitleme, temizlerken sabitlenenleri koruma, kaydı duraklatma
 - Sürükle-bırak paneli
+- Panel siz çalışırken açık kalabilir (Esc ile kapanır), taşınabilir, kenarlarından boyutlandırılabilir ve bıraktığınız yerde açılır (Ayarlar → Pencere)
 - Parola yöneticilerinden kopyalananları kaydetmez
 - Veriler yalnızca `~/Documents/HexClipboard` klasöründe durur
 

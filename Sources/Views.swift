@@ -208,6 +208,40 @@ struct HexLabelStyle: LabelStyle {
     }
 }
 
+/// Grup sekmesi: seçili olmayan da zemin ve ince kenarla net görünür; üzerine gelince koyulaşır.
+/// Yükseklik paneldeki diğer düğmelerle aynı (28 pt); sayı küçük bir rozet içinde.
+struct FilterChip: View {
+    let symbol: String
+    let title: String
+    let count: Int
+    let on: Bool
+    let action: () -> Void
+    @ViewState private var hover = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol).font(.system(size: 12, weight: .semibold))
+                Text(title).font(.system(size: 12.5, weight: on ? .semibold : .medium))
+                Text("\(count)")
+                    .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                    .padding(.horizontal, 5).frame(minWidth: 18, minHeight: 16)
+                    .background(Capsule().fill(on ? Color.white.opacity(0.22) : Color.primary.opacity(0.08)))
+                    .foregroundStyle(on ? Color.white : Color.secondary)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 28)
+            .foregroundStyle(on ? Color.white : Color.primary)
+            .background(Capsule().fill(on ? Color.accentColor : Color.primary.opacity(hover ? 0.12 : 0.06)))
+            .overlay(Capsule().strokeBorder(on ? Color.clear : Color.primary.opacity(0.07), lineWidth: 1))
+            .contentShape(Capsule())
+            .animation(.easeOut(duration: 0.12), value: hover)
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+    }
+}
+
 /// Yalnızca simgeli düğme; tüm simge düğmeleri aynı ölçüdedir.
 struct IconButton: View {
     let symbol: String
@@ -462,7 +496,7 @@ struct PanelView: View {
             chips
             Divider().opacity(0.6)
             HStack(spacing: 0) {
-                list(items).frame(width: 380)
+                list(items).frame(minWidth: 300, idealWidth: 380, maxWidth: 460)
                 Divider().opacity(0.6)
                 PreviewPane(model: model, focused: $focused)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -470,7 +504,8 @@ struct PanelView: View {
             Divider().opacity(0.6)
             footer
         }
-        .frame(width: 920, height: 600)
+        // Panel kenarlarından boyutlandırılabilir: içerik pencereyle birlikte büyür/küçülür.
+        .frame(minWidth: Prefs.minPanelSize.width, maxWidth: .infinity, minHeight: Prefs.minPanelSize.height, maxHeight: .infinity)
         .overlay(alignment: .top) {
             if let t = model.toast {
                 Label(t, systemImage: "checkmark.circle.fill")
@@ -488,14 +523,36 @@ struct PanelView: View {
     }
 
     private var searchBar: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(.secondary)
-            TextField("Panoda ara…", text: $model.search)
-                .textFieldStyle(.plain)
-                .font(.system(size: 19))
-                .focused($focused, equals: .search)
+        let isFocused = focused == .search
+        return HStack(spacing: 10) {
+            // macOS arama kutusu gibi: yuvarlak köşeli, hafif zeminli, ince ve sade kenarlı (renkli halka yok).
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(.secondary)
+                TextField("Panoda ara…", text: $model.search)
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 16))
+                    .focused($focused, equals: .search)
+                if !model.search.isEmpty {
+                    Button { model.search = ""; model.requestFocus(.search) } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Aramayı temizle")
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 38)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.07)))
+            .overlay(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(isFocused ? 0.16 : 0.08), lineWidth: 1)
+            )
+            .animation(.easeOut(duration: 0.15), value: isFocused)
+
             if model.store.paused {
                 Button { model.store.paused = false } label: {
                     Label("Duraklatıldı", systemImage: "pause.circle.fill")
@@ -508,33 +565,22 @@ struct PanelView: View {
                 .help("Kayıt duraklatıldı — tıklayınca devam eder")
             }
         }
-        .padding(.horizontal, 18)
-        .frame(height: 58)
+        .padding(.horizontal, 14)
+        .padding(.top, 14)
+        .padding(.bottom, 10)
     }
 
     private var chips: some View {
         HStack(spacing: 6) {
             ForEach(Filter.allCases) { f in
-                let on = model.filter == f
-                let n = f.kind.map(model.store.count) ?? model.store.items.count
-                Button { model.filter = f } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: f.symbol).font(.system(size: 11, weight: .semibold))
-                        Text(f.title).font(.system(size: 12, weight: on ? .semibold : .regular))
-                        Text("\(n)").font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundStyle(on ? Color.white.opacity(0.85) : Color.secondary)
-                    }
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .background(on ? Color.accentColor : Color.primary.opacity(0.06), in: Capsule())
-                    .foregroundStyle(on ? Color.white : Color.primary)
-                    .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
+                FilterChip(symbol: f.symbol, title: f.title,
+                           count: f.kind.map(model.store.count) ?? model.store.items.count,
+                           on: model.filter == f) { model.filter = f }
             }
             Spacer()
             KeyHint(key: "⇥", label: "grup değiştir")
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 14)
         .padding(.bottom, 10)
     }
 

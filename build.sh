@@ -33,6 +33,8 @@ if [[ "$MODE" == "--test" || "$MODE" == "--no-install" ]]; then exit 0; fi
 if [[ "$MODE" == "--dmg" ]]; then
   STAGE="$(mktemp -d)"
   cp -R "$APP" "$STAGE/"
+  # Dağıtılan kopya ad-hoc imzalı: yerel "Hex Dev" sertifikası başka Mac'lerde güvenilir değil.
+  codesign --force --sign - -r='designated => identifier "local.hexclipboard.app"' "$STAGE/HexClipboard.app"
   ln -s /Applications "$STAGE/Applications"
   mkdir -p dist
   rm -f dist/HexClipboard.dmg
