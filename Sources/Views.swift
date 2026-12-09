@@ -895,7 +895,10 @@ final class ImageEditWatcher {
 struct SettingsView: View {
     @Bindable var store: ClipStore
     var openFolder: () -> Void
+    var resetPanelFrame: () -> Void = {}
 
+    @AppStorage(Prefs.keepOpenKey) private var keepOpen = true
+    @AppStorage(Prefs.rememberFrameKey) private var rememberFrame = true
     @AppStorage(Prefs.unlimitedKey) private var unlimited = false
     @AppStorage(Prefs.limitKey) private var savedLimit = Prefs.defaultLimit
     @AppStorage(Prefs.autoPasteKey) private var autoPaste = false
@@ -919,7 +922,7 @@ struct SettingsView: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Açma kısayolu")
-                        Text("Basınca HexClipboard ekranın ortasında açılır. Kutuya tıklayıp yeni kısayola basın; ⌫ kaldırır, Esc vazgeçer.")
+                        Text("Basınca HexClipboard açılır. Kutuya tıklayıp yeni kısayola basın; ⌫ kaldırır, Esc vazgeçer.")
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -965,6 +968,27 @@ struct SettingsView: View {
                     loginOn = SMAppService.mainApp.status == .enabled
                 }))
                 Toggle("Kaydı duraklat", isOn: $store.paused)
+            }
+            Section("Pencere") {
+                Toggle(isOn: $keepOpen) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Panel açık kalsın")
+                        Text("Başka yere tıklayınca ya da bir öğeyi kopyalayınca kapanmaz; Esc (veya ⌘W) ile kapanır.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Toggle(isOn: $rememberFrame) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Yerini ve boyutunu hatırla")
+                        Text("Paneli boş bir yerinden tutup taşıyabilir, kenarlarından boyutlandırabilirsiniz; bir sonraki açılışta aynı yerde açılır. Kapalıysa her zaman ekranın ortasında açılır.")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                HStack {
+                    Spacer()
+                    Button("Varsayılan boyut ve konuma döndür") { resetPanelFrame() }
+                }
             }
 
             Section("Saklama") {

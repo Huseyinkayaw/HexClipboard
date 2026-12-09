@@ -328,9 +328,9 @@ final class PanelController: NSObject, NSWindowDelegate {
     var isVisible: Bool { panel?.isVisible ?? false }
 
     private func build() {
-        let size = NSSize(width: 920, height: 600)
+        let size = Prefs.defaultPanelSize
         let p = ClipPanel(contentRect: NSRect(origin: .zero, size: size),
-                          styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView],
+                          styleMask: [.borderless, .nonactivatingPanel, .fullSizeContentView, .resizable],
                           backing: .buffered, defer: false)
         p.isFloatingPanel = true
         p.level = .floating
@@ -342,10 +342,12 @@ final class PanelController: NSObject, NSWindowDelegate {
         p.isOpaque = false
         p.hasShadow = true
         p.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary, .transient]
+        p.minSize = Prefs.minPanelSize   // kenarlardan boyutlandırılabilir, bu ölçünün altına inmez
         p.delegate = self
 
         // Bulanık, yuvarlak köşeli arka plan
         let effect = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        effect.autoresizingMask = [.width, .height]
         effect.material = .popover
         effect.blendingMode = .behindWindow
         effect.state = .active
@@ -376,10 +378,15 @@ final class PanelController: NSObject, NSWindowDelegate {
         releaseWork?.cancel()
         if panel == nil { build() }
         guard let p = panel else { return }
-        var f = p.frame
-        // Her zaman ekranın tam ortasında: menü simgesiyle açılırsa simgenin ekranında,
-        // kısayolla ya da uygulama simgesiyle açılırsa farenin olduğu ekranda.
-        do {
+        if p.isVisible { p.makeKeyAndOrderFront(nil); return }   // açık panel olduğu yerde kalsın
+        var f: NSRect
+        if let saved = savedFrame() {
+            // Kullanıcının taşıdığı/boyutlandırdığı yer ve boyut (hâlâ bir ekranın içindeyse).
+            f = saved
+        } else {
+            // Ekranın tam ortasında: menü simgesiyle açılırsa simgenin ekranında,
+            // kısayolla ya da uygulama simgesiyle açılırsa farenin olduğu ekranda.
+            f = NSRect(origin: .zero, size: Prefs.defaultPanelSize)
             let mouse = NSEvent.mouseLocation
             let screen = button?.window?.screen ?? NSScreen.screens.first { $0.frame.contains(mouse) } ?? NSScreen.main
             if let vis = screen?.visibleFrame {
@@ -387,11 +394,55 @@ final class PanelController: NSObject, NSWindowDelegate {
                 f.origin.y = vis.midY - f.height / 2
             }
         }
+        restoring = true
         p.setFrame(f, display: false)
+        restoring = false
         model.onShow()
         p.makeKeyAndOrderFront(nil)
         p.invalidateShadow()
     }
+
+    // MARK: Yer ve boyut
+
+    private var restoring = false
+
+    /// Kaydedilmiş çerçeve; ayar kapalıysa ya da hiçbir ekrana düşmüyorsa nil.
+    private func savedFrame() -> NSRect? {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: Prefs.rememberFrameKey), let str = d.string(forKey: Prefs.panelFrameKey) else { return nil }
+        var r = NSRectFromString(str)
+        guard r.width >= Prefs.minPanelSize.width, r.height >= Prefs.minPanelSize.height,
+              let screen = NSScreen.screens.first(where: { $0.visibleFrame.intersects(r) }) else { return nil }
+        // Ekran değiştiyse/küçüldüyse taşmasın.
+        let vis = screen.visibleFrame
+        r.size.width = min(r.width, vis.width); r.size.height = min(r.height, vis.height)
+        r.origin.x = min(max(r.minX, vis.minX), vis.maxX - r.width)
+        r.origin.y = min(max(r.minY, vis.minY), vis.maxY - r.height)
+        return r
+    }
+
+    private func saveFrame() {
+        guard !restoring, let p = panel, p.isVisible,
+              UserDefaults.standard.bool(forKey: Prefs.rememberFrameKey) else { return }
+        UserDefaults.standard.set(NSStringFromRect(p.frame), forKey: Prefs.panelFrameKey)
+    }
+
+    func windowDidMove(_ notification: Notification) { saveFrame() }
+    func windowDidEndLiveResize(_ notification: Notification) { saveFrame() }
+    func windowDidResize(_ notification: Notification) { panel?.invalidateShadow() }
+
+    /// Ayarlardaki "Varsayılana döndür": boyut varsayılana, konum ekranın ortasına.
+    func resetFrame() {
+        UserDefaults.standard.removeObject(forKey: Prefs.panelFrameKey)
+        guard let p = panel, p.isVisible, let vis = (p.screen ?? NSScreen.main)?.visibleFrame else { return }
+        let s = Prefs.defaultPanelSize
+        restoring = true
+        p.setFrame(NSRect(x: vis.midX - s.width / 2, y: vis.midY - s.height / 2, width: s.width, height: s.height),
+                   display: true, animate: true)
+        restoring = false
+    }
+
+    static var keepOpen: Bool { UserDefaults.standard.bool(forKey: Prefs.keepOpenKey) }
 
     func hide() {
         guard let p = panel, p.isVisible else { return }
@@ -441,6 +492,20 @@ final class PanelController: NSObject, NSWindowDelegate {
         let current = store.items.first { $0.id == item.id } ?? item
         guard store.copyToPasteboard(current) else { model.flash("Kopyalanamadı"); return }
         let wantsPaste = !copyOnly && UserDefaults.standard.bool(forKey: Prefs.autoPasteKey)
+        if Self.keepOpen, let p = panel {
+            // Panel açık kalır. Yapıştırma, klavye panelde değil çalışılan uygulamada olsun diye
+            // paneli bir an gizleyip yapıştırdıktan sonra odak almadan geri getirir.
+            if wantsPaste && Paster.trusted {
+                p.orderOut(nil)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    Paster.pasteToFrontApp()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { p.orderFrontRegardless() }
+                }
+            } else {
+                model.flash(wantsPaste ? "Kopyalandı · yapıştırma için izin gerekli" : "Kopyalandı")
+            }
+            return
+        }
         hide()
         if wantsPaste && Paster.trusted {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { Paster.pasteToFrontApp() }
@@ -503,8 +568,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Başka yere tıklanınca kapan.
+    /// Başka yere tıklanınca kapan (ayar "Panel açık kalsın" kapalıysa).
     func windowDidResignKey(_ notification: Notification) {
+        if Self.keepOpen { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
             guard let p = self?.panel, p.isVisible, !p.isKeyWindow, p.attachedSheet == nil else { return }
             self?.hide()
@@ -725,13 +791,15 @@ enum Snapshot {
 final class SettingsWindowController: NSObject, NSWindowDelegate {
     let store: ClipStore
     var openFolder: () -> Void = {}
+    var resetPanelFrame: () -> Void = {}
     private var window: NSWindow?
 
     init(store: ClipStore) { self.store = store }
 
     func show() {
         if window == nil {
-            let view = SettingsView(store: store, openFolder: { [weak self] in self?.openFolder() })
+            let view = SettingsView(store: store, openFolder: { [weak self] in self?.openFolder() },
+                                    resetPanelFrame: { [weak self] in self?.resetPanelFrame() })
             let w = NSWindow(contentViewController: NSHostingController(rootView: view))
             w.title = "HexClipboard Ayarları"
             w.styleMask = [.titled, .closable]
@@ -785,6 +853,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         super.init()
         main.openSettings = { [weak self] in self?.settings.show() }
         settings.openFolder = { [weak self] in self?.main.openFolder() }
+        settings.resetPanelFrame = { [weak self] in self?.main.resetFrame() }
     }
 
     /// macOS "bellek azaldı" dediğinde kapalı arayüzleri ve önbellekleri hemen bırak.

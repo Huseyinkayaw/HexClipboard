@@ -86,6 +86,13 @@ enum Prefs {
     static let pasteTipDismissedKey = "pasteTipDismissed"
     static let pausedKey = "paused"
     static let keepPinnedKey = "clearKeepsPinned"
+    /// Panel başka yere tıklayınca / kopyalayınca kapanmasın; yalnızca Esc (ya da ⌘W) kapatır.
+    static let keepOpenKey = "panelKeepOpen"
+    /// Taşınan/boyutlandırılan panelin yeri ve boyutu hatırlansın.
+    static let rememberFrameKey = "panelRememberFrame"
+    static let panelFrameKey = "panelFrame"
+    static let defaultPanelSize = NSSize(width: 920, height: 600)
+    static let minPanelSize = NSSize(width: 640, height: 420)
     static let defaultLimit = 200
 
     static func registerDefaults() {
@@ -97,6 +104,8 @@ enum Prefs {
             pasteTipDismissedKey: false,
             pausedKey: false,
             keepPinnedKey: true,
+            keepOpenKey: true,
+            rememberFrameKey: true,
         ])
     }
 

@@ -16,8 +16,16 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 xcrun swiftc -O ${FLAGS[@]+"${FLAGS[@]}"} -target arm64-apple-macos14.0 -o "$APP/Contents/MacOS/HexClipboard" Sources/*.swift
 cp Info.plist "$APP/Contents/Info.plist"
 [[ -f Resources/AppIcon.icns ]] && cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-# İzinler her derlemede sıfırlanmasın diye imza kuralı paket kimliğine bağlanır.
-codesign --force --sign - -r='designated => identifier "local.hexclipboard.app"' "$APP"
+# Kalıcı yerel imza: bu Mac'te "Hex Dev" anahtar zinciri varsa onunla imzala (izinler her derlemede sıfırlanmaz).
+# Yoksa (ör. GitHub'dan indiren biri) ad-hoc imzayla devam eder.
+HEXKC="$HOME/Library/Application Support/HexSigning/hex-signing.keychain-db"
+if [[ -f "$HEXKC" ]]; then
+  security unlock-keychain -p "$(cat "$(dirname "$HEXKC")/keychain-password")" "$HEXKC"
+  SIGN=(--keychain "$HEXKC" --sign "Hex Dev")
+else
+  SIGN=(--sign - -r='designated => identifier "local.hexclipboard.app"')
+fi
+codesign --force "${SIGN[@]}" "$APP"
 echo "Derlendi: $(pwd)/$APP"
 
 if [[ "$MODE" == "--test" || "$MODE" == "--no-install" ]]; then exit 0; fi
