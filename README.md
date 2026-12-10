@@ -37,6 +37,13 @@ Updates are signed with the same identity, so the permissions you granted stay i
 - Ignores content copied from password managers
 - Data is stored only in `~/Documents/HexClipboard`
 
+## Lightweight
+- Memory: about 16 MB in the background (10,000 saved items: about 170–200 MB).
+- CPU while idle: about 0.07%. It reads only the clipboard's change counter twice a second, and the content only when it changes.
+- Writes to disk only when you copy something, at most once every 0.3 s; images are stored as separate files.
+
+Measured on an Apple Silicon Mac with macOS’s own per-process counters (the “Memory” column in Activity Monitor).
+
 ## Privacy & security
 - Makes no network connections.
 - History is stored only on this Mac in `~/Documents/HexClipboard` (readable only by your user account), excluded from Spotlight and iCloud sync. It is not encrypted, so pause recording before copying sensitive text if needed.
@@ -86,6 +93,13 @@ Güncellemeler aynı imzayla yayınlanır: verdiğiniz izinler güncellemeden so
 - Panel siz çalışırken açık kalabilir (Esc ile kapanır), taşınabilir, kenarlarından boyutlandırılabilir ve bıraktığınız yerde açılır (Ayarlar → Pencere)
 - Parola yöneticilerinden kopyalananları kaydetmez
 - Veriler yalnızca `~/Documents/HexClipboard` klasöründe durur
+
+**Hafiflik**
+- Bellek: arka planda yaklaşık 16 MB (10.000 kayıtlı öğeyle yaklaşık 170–200 MB).
+- Boştayken işlemci: yaklaşık %0,07. Saniyede iki kez yalnızca panonun değişiklik sayacına bakar; içeriği yalnızca değiştiğinde okur.
+- Diske yalnızca bir şey kopyaladığınızda, en fazla 0,3 saniyede bir yazar; görseller ayrı dosyalarda tutulur.
+
+Apple Silicon bir Mac'te macOS'un işlem başına sayaçlarıyla ölçülmüştür (Etkinlik Monitörü'ndeki “Bellek” sütunu).
 
 **Gizlilik ve güvenlik**
 - İnternete bağlanmaz.
