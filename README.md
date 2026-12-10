@@ -1,6 +1,10 @@
-# HexClipboard
+<p align="center"><img src="docs/icon.png" width="128" height="128" alt="HexClipboard icon"></p>
 
-A fully local **clipboard history** app for the macOS menu bar. It keeps the text, links and images you copy and brings them back with a single shortcut.
+<h1 align="center">HexClipboard</h1>
+
+<p align="center">A fully local <b>clipboard history</b> app for the macOS menu bar. It keeps the text, links and images you copy and brings them back with a single shortcut.</p>
+
+<p align="center"><a href="https://github.com/Huseyinkayaw/HexClipboard/raw/main/release/HexClipboard.dmg"><b>⬇ Download HexClipboard.dmg</b></a> &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple Silicon &nbsp;·&nbsp; Free &amp; open source &nbsp;·&nbsp; <a href="#türkçe">Türkçe</a></p>
 
 ![HexClipboard](docs/screenshot.png)
 
@@ -44,22 +48,26 @@ Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools.
 
 ```bash
 ./build.sh               # build and install to /Applications
-./build.sh --no-install  # build only (build/)
-./release.sh             # build, check the signature, create release/HexClipboard.dmg
+./build.sh --no-install  # build only
+./release.sh             # build, verify the signature, create release/HexClipboard.dmg
 ```
-On first launch it asks for **Accessibility** permission (needed for direct paste).
+
+## More Hex apps
+[HexDock](https://github.com/Huseyinkayaw/HexDock) · [HexNote](https://github.com/Huseyinkayaw/HexNote) · [HexShot](https://github.com/Huseyinkayaw/HexShot) · [HexCam](https://github.com/Huseyinkayaw/HexCam)
 
 ---
 
 ## Türkçe
 
-macOS menü çubuğunda çalışan, tamamen yerel bir **pano geçmişi** uygulaması. Kopyaladığınız yazıları, linkleri ve görselleri saklar; tek kısayolla geri getirip yapıştırmanızı sağlar.
+<p align="center">macOS menü çubuğunda çalışan, tamamen yerel bir <b>pano geçmişi</b> uygulaması. Kopyaladığınız yazıları, linkleri ve görselleri saklar; tek kısayolla geri getirip yapıştırmanızı sağlar.</p>
+
+<p align="center"><a href="https://github.com/Huseyinkayaw/HexClipboard/raw/main/release/HexClipboard.dmg"><b>⬇ HexClipboard.dmg dosyasını indirin</b></a> &nbsp;·&nbsp; macOS 14+ &nbsp;·&nbsp; Apple Silicon &nbsp;·&nbsp; Ücretsiz ve açık kaynak</p>
 
 **Kurulum ve ilk açılış** (macOS 14+, Apple Silicon / M1 ve üstü)
 
 1. **[⬇ HexClipboard.dmg dosyasını indirin](https://github.com/Huseyinkayaw/HexClipboard/raw/main/release/HexClipboard.dmg)**
-2. DMG'yi açın ve **HexClipboard**'i **Uygulamalar** klasörüne sürükleyin.
-3. HexClipboard'i açın. Uygulama ücretsiz olduğu ve Apple tarafından onaylanmadığı için macOS *"HexClipboard" Açılmadı — Apple … doğrulayamadı* uyarısı gösterir. **Bitti**'ye basın.
+2. DMG'yi açın ve **HexClipboard**'ı **Uygulamalar** klasörüne sürükleyin.
+3. HexClipboard'ı açın. Uygulama ücretsiz olduğu ve Apple tarafından onaylanmadığı için macOS *"HexClipboard" Açılmadı — Apple … doğrulayamadı* uyarısı gösterir. **Bitti**'ye basın.
 4. **Sistem Ayarları → Gizlilik ve Güvenlik**'i açın, aşağı inip *"HexClipboard" engellendi* satırındaki **Yine de Aç**'a tıklayın ve Mac şifrenizi girin. Bu yalnızca bir kez yapılır.
 5. İstendiğinde Sistem Ayarları → Gizlilik ve Güvenlik'ten **Erişilebilirlik** (doğrudan yapıştırma için) izni verin.
 
@@ -85,4 +93,6 @@ Güncellemeler aynı imzayla yayınlanır: verdiğiniz izinler güncellemeden so
 - Parola yöneticilerinden kopyalananları kaydetmez.
 - Yalnızca `http`, `https` ve `mailto` linklerini açar.
 
-**Kaynaktan derleme:** macOS 14+, Apple Silicon ve Xcode Command Line Tools gerekir. `./build.sh` derler ve `/Applications`'a kurar; `--no-install` yalnızca derler, `./release.sh` kurulum dosyasını (`release/HexClipboard.dmg`) üretir. İlk açılışta doğrudan yapıştırma için **Erişilebilirlik** izni istenir.
+**Kaynaktan derleme:** macOS 14+, Apple Silicon ve Xcode Command Line Tools gerekir. `./build.sh` derler ve `/Applications`'a kurar; `./build.sh --no-install` yalnızca derler; `./release.sh` imzayı doğrular ve `release/HexClipboard.dmg` kurulum dosyasını üretir.
+
+**Diğer Hex uygulamaları:** [HexDock](https://github.com/Huseyinkayaw/HexDock) · [HexNote](https://github.com/Huseyinkayaw/HexNote) · [HexShot](https://github.com/Huseyinkayaw/HexShot) · [HexCam](https://github.com/Huseyinkayaw/HexCam)
