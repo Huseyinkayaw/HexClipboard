@@ -19,7 +19,9 @@ Prefer Terminal? Steps 3–4 can be replaced with:
 xattr -dr com.apple.quarantine /Applications/HexClipboard.app
 ```
 
-SHA-256 of the DMG: `3bbad24526d89814e69bcce744671a66cdc791957ef7b02aa922b3a99fc12920`
+SHA-256 of the DMG: `b53689313c7f7d053f843d933e80f00035aa8355c233b8e78e5c355f84e58514`
+
+Updates are signed with the same identity, so the permissions you granted stay in place after updating.
 
 ## Features
 - History for text, links and images — copy anywhere with ⌘C and it shows up here
@@ -43,7 +45,7 @@ Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools.
 ```bash
 ./build.sh               # build and install to /Applications
 ./build.sh --no-install  # build only (build/)
-./build.sh --dmg         # create dist/HexClipboard.dmg
+./release.sh             # build, check the signature, create release/HexClipboard.dmg
 ```
 On first launch it asks for **Accessibility** permission (needed for direct paste).
 
@@ -63,7 +65,9 @@ macOS menü çubuğunda çalışan, tamamen yerel bir **pano geçmişi** uygulam
 
 Terminal kullanıyorsanız 3–4. adımların yerine: `xattr -dr com.apple.quarantine /Applications/HexClipboard.app`
 
-DMG SHA-256: `3bbad24526d89814e69bcce744671a66cdc791957ef7b02aa922b3a99fc12920`
+DMG SHA-256: `b53689313c7f7d053f843d933e80f00035aa8355c233b8e78e5c355f84e58514`
+
+Güncellemeler aynı imzayla yayınlanır: verdiğiniz izinler güncellemeden sonra da korunur.
 
 **Özellikler**
 - Yazı, link ve görsel geçmişi — herhangi bir yerde ⌘C yapın, burada görünür
@@ -81,4 +85,4 @@ DMG SHA-256: `3bbad24526d89814e69bcce744671a66cdc791957ef7b02aa922b3a99fc12920`
 - Parola yöneticilerinden kopyalananları kaydetmez.
 - Yalnızca `http`, `https` ve `mailto` linklerini açar.
 
-**Kaynaktan derleme:** macOS 14+, Apple Silicon ve Xcode Command Line Tools gerekir. `./build.sh` derler ve `/Applications`'a kurar; `--no-install` yalnızca derler, `--dmg` kurulum dosyası üretir. İlk açılışta doğrudan yapıştırma için **Erişilebilirlik** izni istenir.
+**Kaynaktan derleme:** macOS 14+, Apple Silicon ve Xcode Command Line Tools gerekir. `./build.sh` derler ve `/Applications`'a kurar; `--no-install` yalnızca derler, `./release.sh` kurulum dosyasını (`release/HexClipboard.dmg`) üretir. İlk açılışta doğrudan yapıştırma için **Erişilebilirlik** izni istenir.

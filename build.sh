@@ -1,5 +1,5 @@
 #!/bin/bash
-# HexClipboard.app'i derler, yerel (ad-hoc) olarak imzalar ve /Applications'a kurar.
+# HexClipboard.app'i derler, imzalar ve /Applications'a kurar.
 #   ./build.sh               → derle + kur
 #   ./build.sh --no-install  → yalnızca derle
 #   ./build.sh --test        → test sürümü (build-test/, otomatik testler dahil; kurulmaz)
@@ -23,7 +23,7 @@ if [[ -f "$HEXKC" ]]; then
   security unlock-keychain -p "$(cat "$(dirname "$HEXKC")/keychain-password")" "$HEXKC"
   SIGN=(--keychain "$HEXKC" --sign "Hex Dev")
 else
-  SIGN=(--sign - -r='designated => identifier "local.hexclipboard.app"')
+  SIGN=(--sign -)
 fi
 codesign --force "${SIGN[@]}" "$APP"
 echo "Derlendi: $(pwd)/$APP"
@@ -33,8 +33,6 @@ if [[ "$MODE" == "--test" || "$MODE" == "--no-install" ]]; then exit 0; fi
 if [[ "$MODE" == "--dmg" ]]; then
   STAGE="$(mktemp -d)"
   cp -R "$APP" "$STAGE/"
-  # Dağıtılan kopya ad-hoc imzalı: yerel "Hex Dev" sertifikası başka Mac'lerde güvenilir değil.
-  codesign --force --sign - -r='designated => identifier "local.hexclipboard.app"' "$STAGE/HexClipboard.app"
   ln -s /Applications "$STAGE/Applications"
   mkdir -p dist
   rm -f dist/HexClipboard.dmg
