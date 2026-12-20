@@ -224,6 +224,9 @@ enum LoginItem {
     @MainActor static func refreshLocationIfNeeded() {
         guard wanted else { return }
         let here = Bundle.main.bundlePath
+        // Yalnızca Uygulamalar klasöründeki kopya kaydeder: derleme/test kopyaları çalıştırıldığında giriş öğesini
+        // kendine almasın (yoksa bilgisayar açılınca o kopya başlıyordu).
+        guard here.hasPrefix("/Applications/") || here.hasPrefix(NSHomeDirectory() + "/Applications/") else { return }
         let svc = SMAppService.mainApp
         if svc.status == .enabled && UserDefaults.standard.string(forKey: pathKey) == here { return }
         if svc.status == .enabled { try? svc.unregister() }

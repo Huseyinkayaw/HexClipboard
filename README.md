@@ -23,7 +23,7 @@ Prefer Terminal? Steps 3–4 can be replaced with:
 xattr -dr com.apple.quarantine /Applications/HexClipboard.app
 ```
 
-SHA-256 of the DMG: `b53689313c7f7d053f843d933e80f00035aa8355c233b8e78e5c355f84e58514`
+SHA-256 of the DMG: `ff4c81e9daf2ebb0019235ec85e92bf2d3affb094de0cb57fa11455b78664e67`
 
 Updates are signed with the same identity, so the permissions you granted stay in place after updating.
 
@@ -80,7 +80,7 @@ Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools.
 
 Terminal kullanıyorsanız 3–4. adımların yerine: `xattr -dr com.apple.quarantine /Applications/HexClipboard.app`
 
-DMG SHA-256: `b53689313c7f7d053f843d933e80f00035aa8355c233b8e78e5c355f84e58514`
+DMG SHA-256: `ff4c81e9daf2ebb0019235ec85e92bf2d3affb094de0cb57fa11455b78664e67`
 
 Güncellemeler aynı imzayla yayınlanır: verdiğiniz izinler güncellemeden sonra da korunur.
 
